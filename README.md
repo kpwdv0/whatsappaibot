@@ -1,70 +1,63 @@
 # whatsappaibot
 
-WhatsApp donor-outreach bot. The agent opens a chat, walks each donor through 7 fields,
-extracts answers, and writes the completed order to a pluggable backend (json files
-locally, Google Sheets in prod, Zoho or anything else later).
+A WhatsApp donor-outreach bot. The agent opens a chat, walks each donor through seven fields, extracts the answers, and writes the completed order to a pluggable backend (JSON files locally, Google Sheets in production, with Zoho planned).
 
-## stack
+## Stack
 
-- **gateway/** — Node + Baileys, runs WhatsApp Web in a sidecar; posts inbound messages
-  to the Python backend over HTTP
-- **backend/** — FastAPI app: webhook handler, agent orchestration, admin API, analytics
-- **agent/kimi.py** — thin client to Moonshot's Kimi model for both reply generation
-  and field extraction
-- **state/conversation.py** — per-donor session state (in-memory or SQLite)
-- **backend/repos/** — pluggable storage layer (`files`, `sheets`; Zoho TBD)
+- `gateway/`: Node + Baileys. Runs WhatsApp Web in a sidecar process and forwards inbound messages to the Python backend over HTTP.
+- `backend/`: FastAPI application. Includes the webhook handler, agent orchestration, admin API, and analytics.
+- `agent/kimi.py`: Thin client to Moonshot's Kimi model, used for both reply generation and field extraction.
+- `state/conversation.py`: Per-donor session state. In-memory by default, with SQLite available for restart durability.
+- `backend/repos/`: Pluggable storage layer. The `files` and `sheets` providers are implemented; Zoho is on the roadmap.
 
-## quick start
+## Quick start
 
 ```bash
-cp .env.example .env   # fill in MOONSHOT_API_KEY, ADMIN_API_TOKEN at minimum
+cp .env.example .env   # set MOONSHOT_API_KEY and ADMIN_API_TOKEN at minimum
 python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 
-# python backend
+# Python backend
 uvicorn backend.main:app --reload
 
-# whatsapp gateway (separate terminal)
+# WhatsApp gateway (separate terminal)
 cd gateway && npm install && node index.js
-# then open http://localhost:3000/qr and scan
+# Then open http://localhost:3000/qr and scan
 ```
 
-## storage backends
+## Storage backends
 
 Set `BACKEND_PROVIDER` in `.env`:
 
-- `files` (default) — JSON files in `DATA_DIR`. Good for local dev.
-- `sheets` — Google Sheets. Set `GOOGLE_SHEETS_ID` and either
-  `GOOGLE_SERVICE_ACCOUNT_JSON` or `GOOGLE_SERVICE_ACCOUNT_FILE`. Worksheets
-  (`donors`, `orders`, `message_log`, `users`) are created on first request.
+- `files` is the default. JSON files under `DATA_DIR`, suitable for local development.
+- `sheets` uses Google Sheets. Requires `GOOGLE_SHEETS_ID` plus one of `GOOGLE_SERVICE_ACCOUNT_JSON` or `GOOGLE_SERVICE_ACCOUNT_FILE`. The worksheets (`donors`, `orders`, `message_log`, `users`) are created on the first request.
 
-To add a new provider, drop a `Backend` subclass in `backend/repos/` and wire it
-into `factory.py`.
+To add a new provider, implement a `Backend` subclass in `backend/repos/` and register it in `factory.py`.
 
-## admin api
+## Admin API
 
-All `/admin/*` endpoints require `X-Admin-Token: <ADMIN_API_TOKEN>`.
+All `/admin/*` endpoints require the `X-Admin-Token: <ADMIN_API_TOKEN>` header.
 
-| Endpoint | Purpose |
+| Endpoint | Description |
 |---|---|
-| `GET /admin/donors` · `POST /admin/donors` | List / upsert donors |
+| `GET /admin/donors`, `POST /admin/donors` | List or upsert donors |
 | `GET /admin/orders` | All collected orders |
 | `GET /admin/messages?phone=&limit=` | Conversation log |
-| `GET /admin/users` · `POST /admin/users` | Manage admins / volunteers |
+| `GET /admin/users`, `POST /admin/users` | Manage admins and volunteers |
 | `DELETE /admin/session/{phone}` | Force-reset a stuck conversation |
-| `POST /broadcast` | Rate-limited fanout (returns a job id) |
+| `POST /broadcast` | Rate-limited fanout, returns a job id |
 | `GET /admin/broadcast/{job_id}` | Broadcast progress |
 | `GET /admin/analytics` | Aggregate metrics |
 | `GET /admin/analytics/funnel` | Per-donor funnel |
-| `GET /admin/health` | Backend + session counts |
+| `GET /admin/health` | Backend and session counts |
 
-Bootstrap the first admin via `ADMIN_PHONES=628...` in env.
+Set `ADMIN_PHONES=628...` to bootstrap the first admin.
 
-## tests
+## Tests
 
 ```bash
 pip install pytest httpx
 pytest tests/ -v
 ```
 
-CI runs the same on every push (`.github/workflows/test.yml`).
+CI runs the same on every push (see `.github/workflows/test.yml`).
