@@ -1,0 +1,13 @@
+{
+  "name": "whatsapp-gateway",
+  "version": "1.0.0",
+  "type": "commonjs",
+  "scripts": {
+    "start": "node index.js"
+  },
+  "dependencies": {
+    "@whiskeysockets/baileys": "^7.0.0-rc.9",
+    "express": "^4.18.2",
+    "qrcode": "^1.5.4"
+  }
+}

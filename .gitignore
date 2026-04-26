@@ -1,0 +1,23 @@
+# never commit secrets
+.env
+
+# donor data has PII
+data/donors.json
+data/orders.json
+
+# whatsapp session has auth credentials
+gateway/session/
+
+# node
+gateway/node_modules/
+
+# python stuff
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+
+# mac junk
+.DS_Store
+.idea/
+.vscode/

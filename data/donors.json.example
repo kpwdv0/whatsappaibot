@@ -1,0 +1,12 @@
+[
+  {
+    "phone": "6281234567890",
+    "donor_code": "DNR-001",
+    "name": "Budi Santoso"
+  },
+  {
+    "phone": "6289876543210",
+    "donor_code": "DNR-002",
+    "name": "Siti Rahma"
+  }
+]
