@@ -16,6 +16,14 @@ __pycache__/
 *.py[cod]
 *.egg-info/
 .venv/
+.pytest_cache/
+
+# sqlite conversation state
+data/*.sqlite
+data/*.sqlite-*
+
+# service-account secrets
+secrets/
 
 # mac junk
 .DS_Store
